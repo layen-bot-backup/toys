@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>月亮为什么会变形状？｜小蕾科学大冒险</title>
+  <meta name="description" content="拖动月亮绕着地球转，看看从地球会看到什么月相。月亮没有被咬掉，平常的月相也不是地球的影子。" />
+  <style>
+    :root {
+      --sky0: #071225;
+      --sky1: #12305a;
+      --card: #fff7e8;
+      --ink: #1c2434;
+      --muted: #4c5a70;
+      --gold: #ffd36b;
+      --sun: #ffd56a;
+      --accent: #f3b73e;
+      --line: rgba(255,255,255,.18);
+      --ok: #6ec8ff;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: radial-gradient(1200px 700px at 20% 30%, #1a3b6e 0%, var(--sky0) 60%);
+      color: #f6fbff;
+      font-family: "Noto Sans CJK SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    body {
+      display: flex; flex-direction: column;
+      min-height: 100dvh;
+      padding: env(safe-area-inset-top) 12px calc(10px + env(safe-area-inset-bottom));
+    }
+    .top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+      padding: 6px 8px 10px;
+    }
+    .brand {
+      display: flex; flex-direction: column; gap: 2px; min-width: 0;
+    }
+    .badge {
+      display: inline-block; align-self: flex-start;
+      background: rgba(255,255,255,.14);
+      color: #fff; font-size: 12px; letter-spacing: .04em;
+      border-radius: 999px; padding: 3px 10px;
+    }
+    h1 {
+      margin: 0; font-size: clamp(20px, 2.4vw, 34px); line-height: 1.25;
+      font-weight: 800;
+    }
+    .lead {
+      margin: 0; color: #d7e6ff; font-size: clamp(13px, 1.3vw, 17px);
+    }
+    .note {
+      background: rgba(255,211,107,.15);
+      border: 1px solid rgba(255,211,107,.4);
+      color: #ffe9b0;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: clamp(12px, 1.15vw, 15px);
+      max-width: 420px;
+    }
+    .stage {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.35fr .95fr;
+      gap: 14px;
+      min-height: 0;
+    }
+    .orbit-card, .view-card {
+      border-radius: 22px;
+      min-height: 0;
+      position: relative;
+    }
+    .orbit-card {
+      background: linear-gradient(180deg, rgba(10,24,52,.55), rgba(8,16,34,.7));
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+    #orbit {
+      width: 100%; height: 100%; display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+    #orbit.dragging { cursor: grabbing; }
+    .view-card {
+      background: var(--card);
+      color: var(--ink);
+      display: flex; flex-direction: column;
+      padding: 14px 16px 12px;
+    }
+    .view-kicker {
+      font-size: 13px; color: var(--muted); font-weight: 700; letter-spacing: .06em;
+    }
+    .phase-name {
+      font-size: clamp(28px, 3.2vw, 44px);
+      font-weight: 800; margin: 2px 0 2px; line-height: 1.15;
+    }
+    .phase-sub { color: var(--muted); font-size: clamp(13px, 1.3vw, 16px); margin-bottom: 6px; }
+    #earthViewWrap {
+      flex: 1 1 auto; min-height: 180px; max-height: 360px;
+      height: 32vh; position: relative; overflow: hidden;
+    }
+    #earthView { width: 100%; height: 100%; display: block; }
+    .view-card { overflow: hidden; }
+    .controls {
+      display: flex; gap: 8px; margin: 8px 0 10px;
+    }
+    button {
+      appearance: none; border: 0; cursor: pointer;
+      font: inherit; font-weight: 800;
+      border-radius: 999px;
+      padding: 11px 16px;
+      min-height: 48px;
+      background: #1d2b45; color: #fff;
+    }
+    button.primary { background: #f3b73e; color: #2a1c00; flex: 1; }
+    button:active { transform: scale(.98); }
+    button:disabled { opacity: .55; cursor: default; }
+    .tips {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .bubble {
+      display: flex; gap: 8px; align-items: flex-start;
+      background: #fff; border-radius: 14px; padding: 8px;
+      border: 1px solid #f0e2c6;
+    }
+    .bubble img {
+      width: 52px; height: 52px; object-fit: cover;
+      border-radius: 16px; flex: none;
+      background: #12305a;
+    }
+    .bubble b { display: block; font-size: 12px; color: #8a6a2a; }
+    .bubble p { margin: 1px 0 0; font-size: clamp(13px, 1.25vw, 16px); line-height: 1.45; }
+    footer {
+      text-align: center; color: #b9c8e0;
+      font-size: 12px; padding: 8px 6px 0;
+    }
+    @media (max-width: 820px) {
+      body { height: auto; min-height: 100dvh; padding-left: 8px; padding-right: 8px; }
+      .stage { flex: none; height: auto; grid-template-columns: 1fr; grid-template-rows: auto auto; }
+      .orbit-card { height: min(52dvh, 420px); }
+      .note { max-width: none; }
+      .view-card { padding-bottom: 16px; overflow: visible; }
+      #earthViewWrap { height: 200px; max-height: 220px; min-height: 160px; flex: none; overflow: hidden; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="badge">小蕾科学大冒险</span>
+      <h1>月亮为什么会变形状？</h1>
+      <p class="lead">拖动月亮，绕着地球转一圈。太阳一直停在左边，不会动。</p>
+    </div>
+    <p class="note">记住啦：弯弯的月亮不是被咬了一口，平常的月相也不是地球的影子挡住的。</p>
+  </header>
+  <main class="stage">
+    <section class="orbit-card" aria-label="从上方看太阳、地球和月亮">
+      <canvas id="orbit" width="900" height="700"></canvas>
+    </section>
+    <section class="view-card" aria-label="从地球看到的月亮">
+      <div class="view-kicker">从地球看到的月亮</div>
+      <div class="phase-name" id="phaseName">上弦月</div>
+      <div class="phase-sub" id="phaseSub">大约看得见一半的亮面</div>
+      <div id="earthViewWrap"><canvas id="earthView" width="520" height="360"></canvas></div>
+      <div class="controls">
+        <button type="button" class="primary" id="btnGo">让月亮走一圈</button>
+        <button type="button" id="btnStop" disabled>停下来</button>
+      </div>
+      <div class="tips">
+        <div class="bubble">
+          <img id="leiImg" alt="小蕾" width="52" height="52" />
+          <div><b>小蕾说</b><p id="tipLei">从地球看出去，我们看见的是亮面的不同部分。</p></div>
+        </div>
+        <div class="bubble">
+          <img id="shuiImg" alt="水滴滴" width="52" height="52" />
+          <div><b>水滴滴说</b><p id="tipShui">月亮还是圆圆的球，没有少一块哦！</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>小蕾科学大冒险 · 儿童科学启蒙 · 一圈大约一个月 · 不是按真实大小和距离画的</footer>
+  <script>
+  (function () {
+    const LEI_SRC = "data:image/jpeg;base64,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";
+    const SHUI_SRC = "data:image/jpeg;base64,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";
+    document.getElementById("leiImg").src = LEI_SRC;
+    document.getElementById("shuiImg").src = SHUI_SRC;
+
+    /* 轨道角 theta：0 在右侧（满月），逆时针增加。太阳固定在左侧。
+       从上往下看，月亮逆时针走：新月(左,π) → 蛾眉 → 上弦(下,3π/2) → 盈凸 → 满月(右,0) → 亏凸 → 下弦(上,π/2) → 残月 → 新月。
+       亮面朝向太阳（左），月相来自地球看见的亮面角度，图中不画地球影子。 */
+    const TAU = Math.PI * 2;
+    const state = {
+      theta: 3 * Math.PI / 2, /* 上弦月，一半亮，一眼能看懂 */
+      dragging: false,
+      playing: false,
+      raf: 0,
+      lastTs: 0
+    };
+
+    const orbitCanvas = document.getElementById("orbit");
+    const viewCanvas = document.getElementById("earthView");
+    const orbitCtx = orbitCanvas.getContext("2d");
+    const viewCtx = viewCanvas.getContext("2d");
+    const nameEl = document.getElementById("phaseName");
+    const subEl = document.getElementById("phaseSub");
+    const tipLei = document.getElementById("tipLei");
+    const tipShui = document.getElementById("tipShui");
+    const btnGo = document.getElementById("btnGo");
+    const btnStop = document.getElementById("btnStop");
+
+    const phases = [
+      { key: "new", name: "新月", sub: "亮面几乎背对着我们，所以很难看见月亮" },
+      { key: "waxC", name: "蛾眉月", sub: "只能看见细细的一小弯亮面" },
+      { key: "first", name: "上弦月", sub: "大约看得见一半的亮面" },
+      { key: "waxG", name: "盈凸月", sub: "亮面越来越大，快要变成满月了" },
+      { key: "full", name: "满月", sub: "我们看见的几乎都是被太阳照亮的那一面" },
+      { key: "wanG", name: "亏凸月", sub: "亮面开始变少，月亮继续往前走" },
+      { key: "last", name: "下弦月", sub: "又大约看见一半，不过亮的是另一边" },
+      { key: "wanC", name: "残月", sub: "只剩细细的一弯，下一站又回到新月" }
+    ];
+    const tips = {
+      new: ["太阳把朝向它的那一半照亮了，可是那一半现在背对着地球。", "不是月亮跑掉了，只是亮面我们看不见。"],
+      waxC: ["看见一小弯，不代表它被咬掉了。暗的那一半还在。", "球还是完整的！变的是我们看见的亮面。"],
+      first: ["走到这里，从地球看大约一半是亮的，这叫上弦月。", "太阳还是停在左边，没有跟着月亮跑。"],
+      waxG: ["亮面越来越多啦，再走一会儿就是满月。", "记得：朝向太阳的那一半，一直都是亮的。"],
+      full: ["月亮走到太阳对面，我们看见的几乎都是亮面。", "满月也不是自己会发光，还是在借太阳的光。"],
+      wanG: ["走过满月，亮面又慢慢变少。", "它还是同一颗圆球，只是角度换了。"],
+      last: ["这是下弦月，大约一半亮，亮的那边跟上弦月不同。", "如果月亮会说话，它大概想说：我没有少一块！"],
+      waxC2: [],
+      wanC: ["细细的一弯又出现了，下一圈会回到新月。", "从新月再回到新月，大约要一个月。"]
+    };
+
+    function norm(t) { t %= TAU; return t < 0 ? t + TAU : t; }
+
+    function getPhase(theta) {
+      theta = norm(theta);
+      const frac = (1 + Math.cos(theta)) / 2; /* 满月=1，新月=0 */
+      const waxing = theta > Math.PI; /* π→2π：新月后到满月 */
+      let key;
+      if (frac < 0.06) key = "new";
+      else if (frac > 0.94) key = "full";
+      else if (frac < 0.4) key = waxing ? "waxC" : "wanC";
+      else if (frac < 0.6) key = waxing ? "first" : "last";
+      else key = waxing ? "waxG" : "wanG";
+      const meta = phases.find(p => p.key === key);
+      const tip = tips[key] || tips.waxC;
+      return { key, name: meta.name, sub: meta.sub, frac, waxing, tipLei: tip[0], tipShui: tip[1] };
+    }
+
+    function fitCanvas(canvas) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(200, Math.floor(rect.width));
+      const h = Math.max(200, Math.floor(rect.height));
+      canvas.style.width = w + "px";
+      canvas.style.height = h + "px";
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w, h, ctx };
+    }
+
+    function layoutOrbit(w, h) {
+      const cx = w * 0.58;
+      const cy = h * 0.52;
+      const pad = Math.min(w, h) * 0.08;
+      const leftRoom = cx - pad;
+      const other = Math.min(w - cx, cy, h - cy) - pad;
+      const orbitR = Math.max(70, Math.min(leftRoom * 0.62, other * 0.92));
+      const sunX = Math.max(54, cx - orbitR - Math.min(w, h) * 0.16);
+      const sunY = cy;
+      const moonR = Math.max(22, Math.min(orbitR * 0.18, 42));
+      const earthR = Math.max(26, Math.min(orbitR * 0.22, 48));
+      return { cx, cy, orbitR, sunX, sunY, moonR, earthR };
+    }
+
+    function moonPos(L, theta) {
+      return { x: L.cx + Math.cos(theta) * L.orbitR, y: L.cy - Math.sin(theta) * L.orbitR };
+    }
+
+    function drawHalfLitMoon(ctx, x, y, r) {
+      /* 俯视图：太阳在左，月亮朝左的一半永远是亮的 */
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, TAU);
+      ctx.clip();
+      const g = ctx.createLinearGradient(x - r, y, x + r, y);
+      g.addColorStop(0, "#fff4cf");
+      g.addColorStop(0.48, "#e7d199");
+      g.addColorStop(0.5, "#3a4463");
+      g.addColorStop(1, "#1b2238");
+      ctx.fillStyle = g;
+      ctx.fillRect(x - r - 1, y - r - 1, r * 2 + 2, r * 2 + 2);
+      ctx.restore();
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, TAU);
+      ctx.strokeStyle = "rgba(255,255,255,.55)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    function drawOrbit() {
+      const { w, h, ctx } = (function () {
+        const rect = orbitCanvas.parentElement.getBoundingClientRect();
+        return { w: rect.width, h: rect.height, ctx: orbitCtx };
+      })();
+      const L = layoutOrbit(w, h);
+      ctx.clearRect(0, 0, w, h);
+
+      /* 星点 */
+      ctx.fillStyle = "rgba(255,255,255,.35)";
+      for (let i = 0; i < 40; i++) {
+        const sx = (i * 97 + 13) % w, sy = (i * 53 + 29) % h;
+        ctx.beginPath(); ctx.arc(sx, sy, (i % 3) ? 1 : 1.6, 0, TAU); ctx.fill();
+      }
+
+      /* 阳光（从左向右，不移动） */
+      const glow = ctx.createRadialGradient(L.sunX, L.sunY, 10, L.sunX, L.sunY, L.orbitR * 1.6);
+      glow.addColorStop(0, "rgba(255,213,106,.28)");
+      glow.addColorStop(1, "rgba(255,213,106,0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "rgba(255,225,140,.22)";
+      ctx.lineWidth = 2;
+      const rayEndX = L.cx - L.earthR - 16;
+      for (let i = -3; i <= 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(L.sunX + 36, L.sunY + i * 16);
+        ctx.lineTo(rayEndX, L.sunY + i * 16);
+        ctx.stroke();
+      }
+
+      /* 轨道 */
+      ctx.beginPath();
+      ctx.setLineDash([7, 7]);
+      ctx.arc(L.cx, L.cy, L.orbitR, 0, TAU);
+      ctx.strokeStyle = "rgba(200,220,255,.45)";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      /* 太阳 */
+      const sunR = Math.max(28, L.earthR * 0.95);
+      const sg = ctx.createRadialGradient(L.sunX - 6, L.sunY - 6, 4, L.sunX, L.sunY, sunR);
+      sg.addColorStop(0, "#fff7c8");
+      sg.addColorStop(1, "#ffb03b");
+      ctx.beginPath(); ctx.arc(L.sunX, L.sunY, sunR, 0, TAU);
+      ctx.fillStyle = sg; ctx.fill();
+      ctx.fillStyle = "#ffe7a1";
+      ctx.font = "bold 16px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("太阳（固定）", L.sunX, L.sunY + sunR + 22);
+
+      /* 地球：不画影子锥 */
+      const eg = ctx.createRadialGradient(L.cx - 6, L.cy - 6, 4, L.cx, L.cy, L.earthR);
+      eg.addColorStop(0, "#9ad7ff");
+      eg.addColorStop(.45, "#3f8ad8");
+      eg.addColorStop(1, "#1f5a96");
+      ctx.beginPath(); ctx.arc(L.cx, L.cy, L.earthR, 0, TAU);
+      ctx.fillStyle = eg; ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.5)";
+      ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = "#e9f6ff";
+      ctx.font = "bold 16px sans-serif";
+      ctx.fillText("地球", L.cx, L.cy + L.earthR + 22);
+
+      /* 月亮（可拖） */
+      const m = moonPos(L, state.theta);
+      /* 更大的触摸提示圈 */
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, L.moonR + 16, 0, TAU);
+      ctx.fillStyle = state.dragging || state.playing ? "rgba(255,211,107,.18)" : "rgba(255,255,255,.06)";
+      ctx.fill();
+      drawHalfLitMoon(ctx, m.x, m.y, L.moonR);
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 16px sans-serif";
+      const lx = m.x, ly = m.y + (m.y >= L.cy ? L.moonR + 22 : -L.moonR - 10);
+      ctx.fillText("月亮（拖我）", lx, ly);
+
+      /* 角落说明 */
+      ctx.textAlign = "left";
+      ctx.fillStyle = "rgba(230,240,255,.8)";
+      ctx.font = "14px sans-serif";
+      ctx.fillText("从上方看：朝向太阳的那一半，一直是亮的", 14, 26);
+
+      return L;
+    }
+
+    function drawEarthMoon(ctx, cx, cy, r, theta) {
+      /* 像素着色：相机在地球看月亮。n·Sun = -sinθ·x + cosθ·z，z朝向相机 */
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      /* 用逻辑坐标绘制背景圆，再用 imageData 铺亮面 */
+      ctx.save();
+      /* 暗底也画出完整轮廓，提醒球体还在 */
+      const bg = ctx.createRadialGradient(cx, cy, r * 0.2, cx, cy, r);
+      bg.addColorStop(0, "#2c3557");
+      bg.addColorStop(1, "#12182b");
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU);
+      ctx.fillStyle = bg; ctx.fill();
+
+      const img = ctx.getImageData(0, 0, viewCanvas.width, viewCanvas.height);
+      /* 上面 getImageData 是设备像素。把逻辑 x,y 映射到设备像素。 */
+      const data = img.data;
+      const W = viewCanvas.width, H = viewCanvas.height;
+      const sinT = Math.sin(theta), cosT = Math.cos(theta);
+      const cXd = cx * dpr, cYd = cy * dpr, rd = r * dpr;
+      const r2 = rd * rd;
+      for (let py = 0; py < H; py++) {
+        const dy = py - cYd;
+        const dy2 = dy * dy;
+        if (dy2 > r2) continue;
+        for (let px = 0; px < W; px++) {
+          const dx = px - cXd;
+          const d2 = dx * dx + dy2;
+          if (d2 > r2) continue;
+          const z = Math.sqrt(r2 - d2);
+          const lit = (-sinT * dx + cosT * z) / rd;
+          const i = (py * W + px) * 4;
+          /* 边缘抗锯齿 */
+          const dist = Math.sqrt(d2);
+          const edge = Math.max(0, Math.min(1, (rd - dist) / (1.8 * dpr)));
+          let light = 0.08 + 0.92 * Math.max(0, Math.min(1, lit * 0.5 + 0.5 * Math.tanh(lit * 5.5)));
+          if (lit < -0.04) light = 0.07 + 0.05 * Math.max(0, lit + 1);
+          /* 亮面暖白，暗面仍可见轮廓 */
+          const warm = light;
+          data[i] = Math.round(18 + warm * 237);
+          data[i + 1] = Math.round(20 + warm * 220);
+          data[i + 2] = Math.round(36 + warm * 175);
+          data[i + 3] = Math.round(255 * edge);
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      ctx.restore();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, TAU);
+      ctx.strokeStyle = "rgba(255,255,255,.55)";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    function drawView() {
+      const rect = viewCanvas.parentElement.getBoundingClientRect();
+      const w = rect.width, h = rect.height;
+      const ctx = viewCtx;
+      ctx.clearRect(0, 0, w, h);
+      /* 浅色卡片上的夜空圆板 */
+      const cx = w / 2, cy = h / 2 + 4;
+      const r = Math.max(60, Math.min(w, h) * 0.38);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r + 18, 0, TAU);
+      const sky = ctx.createRadialGradient(cx, cy, r * 0.2, cx, cy, r + 18);
+      sky.addColorStop(0, "#1e3a67");
+      sky.addColorStop(1, "#0d1a33");
+      ctx.fillStyle = sky; ctx.fill();
+      drawEarthMoon(ctx, cx, cy, r, state.theta);
+    }
+
+    let lastKey = "";
+    function updateLabels() {
+      const p = getPhase(state.theta);
+      nameEl.textContent = p.name;
+      subEl.textContent = p.sub;
+      if (p.key !== lastKey) {
+        tipLei.textContent = p.tipLei;
+        tipShui.textContent = p.tipShui;
+        lastKey = p.key;
+      }
+    }
+
+    function resize() {
+      fitCanvas(orbitCanvas);
+      fitCanvas(viewCanvas);
+      render();
+    }
+
+    function render() {
+      drawOrbit();
+      drawView();
+      updateLabels();
+    }
+
+    function eventToTheta(ev) {
+      const rect = orbitCanvas.getBoundingClientRect();
+      const x = ev.clientX - rect.left;
+      const y = ev.clientY - rect.top;
+      const L = layoutOrbit(rect.width, rect.height);
+      return Math.atan2(-(y - L.cy), x - L.cx);
+    }
+
+    function nearMoon(ev) {
+      const rect = orbitCanvas.getBoundingClientRect();
+      const x = ev.clientX - rect.left;
+      const y = ev.clientY - rect.top;
+      const L = layoutOrbit(rect.width, rect.height);
+      const m = moonPos(L, state.theta);
+      const d = Math.hypot(x - m.x, y - m.y);
+      const ring = Math.abs(Math.hypot(x - L.cx, y - L.cy) - L.orbitR);
+      return d <= L.moonR + 36 || ring <= 28;
+    }
+
+    function pointerDown(ev) {
+      if (!nearMoon(ev) && ev.target === orbitCanvas) {
+        /* 点在轨道附近也可以开始拖 */
+        const rect = orbitCanvas.getBoundingClientRect();
+        const L = layoutOrbit(rect.width, rect.height);
+        const x = ev.clientX - rect.left, y = ev.clientY - rect.top;
+        if (Math.abs(Math.hypot(x - L.cx, y - L.cy) - L.orbitR) > 40) return;
+      }
+      stopPlay();
+      state.dragging = true;
+      orbitCanvas.classList.add("dragging");
+      state.theta = eventToTheta(ev);
+      render();
+      ev.preventDefault();
+    }
+    function pointerMove(ev) {
+      if (!state.dragging) return;
+      state.theta = eventToTheta(ev);
+      render();
+      ev.preventDefault();
+    }
+    function pointerUp() {
+      state.dragging = false;
+      orbitCanvas.classList.remove("dragging");
+    }
+
+    orbitCanvas.addEventListener("pointerdown", pointerDown);
+    window.addEventListener("pointermove", pointerMove);
+    window.addEventListener("pointerup", pointerUp);
+    window.addEventListener("pointercancel", pointerUp);
+
+    function tick(ts) {
+      if (!state.playing) return;
+      if (!state.lastTs) state.lastTs = ts;
+      const dt = Math.min(0.05, (ts - state.lastTs) / 1000);
+      state.lastTs = ts;
+      state.theta = norm(state.theta + dt * (TAU / 10)); /* 10 秒走一圈 */
+      render();
+      state.raf = requestAnimationFrame(tick);
+    }
+    function startPlay() {
+      state.playing = true;
+      state.lastTs = 0;
+      btnGo.disabled = true;
+      btnStop.disabled = false;
+      state.raf = requestAnimationFrame(tick);
+    }
+    function stopPlay() {
+      state.playing = false;
+      btnGo.disabled = false;
+      btnStop.disabled = true;
+      if (state.raf) cancelAnimationFrame(state.raf);
+      state.raf = 0;
+    }
+    btnGo.addEventListener("click", startPlay);
+    btnStop.addEventListener("click", stopPlay);
+
+    window.addEventListener("resize", resize);
+    resize();
+    window.__toy = {
+      getTheta: () => state.theta,
+      setTheta: (th) => { state.theta = th; render(); return getPhase(th).name; },
+      getPhase: () => getPhase(state.theta),
+      startPlay, stopPlay
+    };
+  })();
+  </script>
+</body>
+</html>
