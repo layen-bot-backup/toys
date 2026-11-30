@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>胡椒为什么会逃跑？｜小蕾科学大冒险</title>
+  <meta name="description" content="撒一点胡椒，再滴一小滴洗碗精，看看它们为什么往旁边跑。水面有薄薄的拉力，肥皂会让中间变弱，胡椒是被拉到旁边，不是被吓跑。" />
+  <style>
+    :root {
+      --ink: #1c2434;
+      --muted: #4c5a70;
+      --accent: #f3b73e;
+      --card: #fff7e8;
+      --line: rgba(30,50,80,.12);
+      --safe: 84px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: linear-gradient(180deg, #efe4d0 0%, #f6efe4 45%, #e7f2ea 100%);
+      color: var(--ink);
+      font-family: "Noto Sans CJK SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    body {
+      display: flex; flex-direction: column;
+      min-height: 100dvh;
+      padding: env(safe-area-inset-top) 12px calc(var(--safe) + env(safe-area-inset-bottom)) 12px;
+    }
+    .top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+      padding: 6px 8px 10px;
+    }
+    .brand { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .badge {
+      display: inline-block; align-self: flex-start;
+      background: #fff; color: #1c2434;
+      font-size: 12px; letter-spacing: .04em; font-weight: 700;
+      border-radius: 999px; padding: 3px 10px;
+      box-shadow: 0 1px 0 rgba(0,0,0,.06);
+    }
+    h1 {
+      margin: 0; font-size: clamp(20px, 2.4vw, 34px); line-height: 1.25;
+      font-weight: 800;
+    }
+    .lead { margin: 0; color: #2c4a66; font-size: clamp(13px, 1.3vw, 17px); }
+    .note {
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(243,183,62,.55);
+      color: #5a3d00;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: clamp(12px, 1.15vw, 15px);
+      max-width: 520px;
+      font-weight: 700;
+    }
+    .stage {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.35fr .95fr;
+      gap: 14px;
+      min-height: 0;
+    }
+    .play-card, .view-card {
+      border-radius: 22px;
+      min-height: 0;
+      position: relative;
+    }
+    .play-card {
+      background: #cde3d6;
+      border: 1px solid var(--line);
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(40,60,90,.08);
+    }
+    #stage {
+      width: 100%; height: 100%; display: block;
+      touch-action: none;
+      cursor: pointer;
+    }
+    .hint-float {
+      position: absolute; left: 14px; top: 12px;
+      font-size: 13px; color: #2c4a66; font-weight: 700;
+      pointer-events: none;
+      background: rgba(255,255,255,.78);
+      border-radius: 999px;
+      padding: 4px 10px;
+      max-width: calc(100% - 28px);
+    }
+    .view-card {
+      background: var(--card);
+      color: var(--ink);
+      display: flex; flex-direction: column;
+      padding: 14px 16px 12px;
+      overflow: hidden;
+    }
+    .view-kicker {
+      font-size: 13px; color: var(--muted); font-weight: 700; letter-spacing: .06em;
+    }
+    .stat-name {
+      font-size: clamp(26px, 3vw, 40px);
+      font-weight: 800; margin: 2px 0 2px; line-height: 1.15;
+    }
+    .stat-sub { color: var(--muted); font-size: clamp(13px, 1.3vw, 16px); margin-bottom: 8px; }
+    .meters {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      margin-bottom: 8px;
+    }
+    .meter {
+      background: #fff; border: 1px solid #f0e2c6; border-radius: 14px;
+      padding: 8px 10px;
+    }
+    .meter b { display: block; font-size: 12px; color: #8a6a2a; }
+    .meter span { font-size: clamp(16px, 1.8vw, 22px); font-weight: 800; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+    button {
+      appearance: none; border: 0; cursor: pointer;
+      font: inherit; font-weight: 800;
+      border-radius: 999px;
+      padding: 11px 16px;
+      min-height: 48px;
+      background: #1d2b45; color: #fff;
+    }
+    button.primary { background: #f3b73e; color: #2a1c00; flex: 1; }
+    button.ghost { background: #fff; color: #1d2b45; border: 2px solid #e6d3a8; }
+    button:active { transform: scale(.98); }
+    button:disabled { opacity: .55; cursor: default; }
+    .tips { display: flex; flex-direction: column; gap: 8px; }
+    .bubble {
+      display: flex; gap: 8px; align-items: flex-start;
+      background: #fff; border-radius: 14px; padding: 8px;
+      border: 1px solid #f0e2c6;
+    }
+    .bubble img {
+      width: 52px; height: 52px; object-fit: cover;
+      border-radius: 16px; flex: none;
+      background: #9ed7f6;
+    }
+    .bubble b { display: block; font-size: 12px; color: #8a6a2a; }
+    .bubble p { margin: 1px 0 0; font-size: clamp(13px, 1.25vw, 16px); line-height: 1.45; }
+    .quiz {
+      margin-top: 8px;
+      background: #fff;
+      border: 1px solid #f0e2c6;
+      border-radius: 16px;
+      padding: 10px;
+    }
+    .quiz h2 { margin: 0 0 6px; font-size: 15px; }
+    .quiz p { margin: 0 0 8px; font-size: 14px; line-height: 1.45; }
+    .quiz-btns { display: flex; gap: 8px; }
+    .quiz-btns button { flex: 1; background: #fff3d1; color: #2a1c00; border: 2px solid #f3b73e; }
+    .quiz-btns button.good { background: #d9f5d6; border-color: #6db86a; }
+    .quiz-btns button.bad { background: #fde2e0; border-color: #e08983; }
+    .quiz .result { margin: 8px 0 0; font-size: 14px; font-weight: 700; min-height: 1.3em; }
+    footer {
+      text-align: center; color: #3d5670;
+      font-size: 12px; padding: 8px 6px 0;
+      font-weight: 600;
+    }
+    @media (max-width: 820px) {
+      body { height: auto; min-height: 100dvh; padding-left: 8px; padding-right: 8px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+      .stage { flex: none; height: auto; grid-template-columns: 1fr; }
+      .play-card { height: min(52dvh, 420px); }
+      .note { max-width: none; }
+      .view-card { padding-bottom: 16px; overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="badge">小蕾科学大冒险</span>
+      <h1>胡椒为什么会逃跑？</h1>
+      <p class="lead">撒一点胡椒，再滴一小滴洗碗精，看它们为什么往旁边跑。</p>
+    </div>
+    <p class="note">请大人准备实验。不要吸胡椒，不要喝盘里的水，洗碗精不要溅到眼睛。</p>
+  </header>
+  <div class="stage">
+    <section class="play-card" aria-label="胡椒实验台">
+      <canvas id="stage" width="900" height="700"></canvas>
+      <div class="hint-float" id="hintFloat">胡椒已经停在水面上，点「滴一小滴洗碗精」看看。</div>
+    </section>
+    <section class="view-card">
+      <div class="view-kicker">现在水面上</div>
+      <div class="stat-name" id="statName">胡椒停在上面</div>
+      <div class="stat-sub" id="statSub">水面拉力还比较均匀，轻轻的胡椒可以先停着。</div>
+      <div class="meters">
+        <div class="meter"><b>中间的拉力</b><span id="mTension">比较强</span></div>
+        <div class="meter"><b>胡椒怎么了</b><span id="mPepper">停在上面</span></div>
+      </div>
+      <div class="controls">
+        <button type="button" class="ghost" id="btnSprinkle">撒一点胡椒</button>
+        <button type="button" class="primary" id="btnSoap">滴一小滴洗碗精</button>
+        <button type="button" id="btnReset">换干净的水</button>
+      </div>
+      <div class="tips">
+        <div class="bubble">
+          <img alt="小蕾" width="52" height="52" src="data:image/jpeg;base64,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" />
+          <div><b>小蕾说</b><p id="leiTip">水面上有一层薄薄的拉力，轻轻的胡椒可以先停在上面。</p></div>
+        </div>
+        <div class="bubble">
+          <img alt="水滴滴" width="52" height="52" src="data:image/jpeg;base64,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" />
+          <div><b>水滴滴说</b><p id="shuiTip">那不是真的长了一张皮肤。想看变化，就在中间滴一小滴洗碗精。</p></div>
+        </div>
+      </div>
+      <div class="quiz" id="quiz">
+        <h2>叮咚！小测验</h2>
+        <p>胡椒往旁边跑，主要是因为什么？</p>
+        <div class="quiz-btns">
+          <button type="button" id="ansFear">被吓到了</button>
+          <button type="button" id="ansTension">水面拉力变了</button>
+        </div>
+        <div class="result" id="quizResult"></div>
+      </div>
+    </section>
+  </div>
+  <footer>水面有薄薄的拉力，但不是真的长了皮肤。胡椒不是被吓跑，是旁边的拉力把它们拉走。做一次后要换干净的水和盘子。请大人用牙签点一小滴洗碗精。儿童不要任意挤瓶子。模型不是按真实大小画的，每一次也不一定同样明显。</footer>
+  <script>
+(function () {
+  const TAU = Math.PI * 2;
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+  const hint = document.getElementById('hintFloat');
+
+  let W = 900, H = 700;
+  let flakes = [];
+  let soaped = false;
+  let fleeing = false;
+  let soapTriedAgain = false;
+  let dropT = 0;
+  let rippleT = 0;
+  let pickT = 0;
+  let quizLocked = false;
+  const rng = (a, b) => a + Math.random() * (b - a);
+
+  function layout() {
+    const r = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(320, Math.floor(r.width));
+    H = Math.max(260, Math.floor(r.height));
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function dishGeom() {
+    const cx = W * 0.5, cy = H * 0.54;
+    const rx = Math.min(W, H) * 0.38;
+    const ry = rx * 0.62;
+    return { cx, cy, rx, ry, waterRx: rx * 0.86, waterRy: ry * 0.78 };
+  }
+
+  function makeFlake(rad, ang) {
+    const n = 4 + (Math.random() * 3 | 0);
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU + rng(-0.25, 0.25);
+      pts.push([Math.cos(a) * rng(0.45, 1), Math.sin(a) * rng(0.45, 1)]);
+    }
+    const pal = ['#2a1a12', '#3a2416', '#1a100c', '#4a3020', '#24160e'];
+    return {
+      r0: rad, a0: ang, r: rad, a: ang,
+      targetR: rad, startR: rad,
+      size: rng(2.2, 4.8),
+      rot: rng(0, TAU), rotv: rng(-0.8, 0.8),
+      color: pal[(Math.random() * pal.length) | 0],
+      pts,
+      delay: 0,
+      wobble: rng(0, TAU)
+    };
+  }
+
+  function fillPepper(count, inner, outer) {
+    for (let i = 0; i < count; i++) {
+      const rad = Math.sqrt(rng(inner * inner, outer * outer));
+      const ang = rng(0, TAU);
+      flakes.push(makeFlake(rad, ang));
+    }
+  }
+
+  function resetDish(withPepper) {
+    flakes = [];
+    soaped = false;
+    fleeing = false;
+    soapTriedAgain = false;
+    dropT = 0;
+    rippleT = 0;
+    pickT = 0;
+    if (withPepper) fillPepper(110, 0.08, 0.82);
+    syncUI();
+  }
+
+  function sprinkle(n, at) {
+    if (at) {
+      for (let i = 0; i < n; i++) {
+        const rad = Math.min(0.82, Math.max(0.04, at.r + rng(-0.08, 0.08)));
+        const ang = at.a + rng(-0.35, 0.35);
+        const f = makeFlake(rad, ang);
+        if (soaped) {
+          f.startR = rad;
+          f.targetR = rng(0.76, 0.92);
+          f.delay = rng(0, 0.15);
+        }
+        flakes.push(f);
+      }
+    } else {
+      fillPepper(n, 0.1, 0.8);
+      if (soaped) {
+        const now = performance.now();
+        flakes.forEach((f, i) => {
+          if (i >= flakes.length - n) {
+            f.startR = f.r;
+            f.targetR = rng(0.76, 0.92);
+            f.delay = rng(0, 0.2);
+          }
+        });
+        fleeing = true;
+        dropT = now;
+      }
+    }
+    syncUI();
+  }
+
+  function dropSoap() {
+    const now = performance.now();
+    rippleT = now;
+    pickT = now;
+    if (soaped) {
+      soapTriedAgain = true;
+      syncUI();
+      return;
+    }
+    soaped = true;
+    fleeing = true;
+    dropT = now;
+    flakes.forEach(f => {
+      f.startR = f.r;
+      const more = (0.85 - f.r) * rng(0.92, 1.08);
+      f.targetR = Math.min(0.93, f.r + Math.max(0.18, more) + rng(0, 0.06));
+      f.delay = 0.04 + f.r * 0.18 + rng(0, 0.08);
+    });
+    syncUI();
+  }
+
+  function eventPos(ev) {
+    const r = canvas.getBoundingClientRect();
+    const t = ev.changedTouches ? ev.changedTouches[0] : ev;
+    return { x: t.clientX - r.left, y: t.clientY - r.top };
+  }
+
+  function hitWater(p) {
+    const g = dishGeom();
+    const dx = (p.x - g.cx) / g.waterRx;
+    const dy = (p.y - g.cy) / g.waterRy;
+    const d = Math.hypot(dx, dy);
+    if (d > 1) return null;
+    return { r: Math.min(0.92, d), a: Math.atan2(dy, dx) };
+  }
+
+  function syncUI() {
+    const name = document.getElementById('statName');
+    const sub = document.getElementById('statSub');
+    const mt = document.getElementById('mTension');
+    const mp = document.getElementById('mPepper');
+    const lei = document.getElementById('leiTip');
+    const shui = document.getElementById('shuiTip');
+    if (soapTriedAgain) {
+      name.textContent = '请换干净的水';
+      sub.textContent = '这盘已经有肥皂，再滴通常就不明显。';
+      mt.textContent = '已经变弱';
+      mp.textContent = '多在旁边';
+      lei.textContent = '做一次后，水面已经被肥皂占满，再滴通常就不明显。';
+      shui.textContent = '要再看一次，请换干净的水和盘子。';
+      hint.textContent = '点「换干净的水」，再试一次。';
+    } else if (soaped) {
+      name.textContent = fleeing && (performance.now() - dropT < 1600) ? '胡椒往外跑' : '胡椒被拉到旁边';
+      sub.textContent = '中间拉力变弱，旁边把水和胡椒一起拉走了。';
+      mt.textContent = '变弱了';
+      mp.textContent = '跑到旁边';
+      lei.textContent = '洗碗精让中间的拉力变弱，旁边就把水和胡椒一起拉走了。';
+      shui.textContent = '看起来像跑走，其实胡椒不是被吓到，也不是被手推开。';
+      hint.textContent = '再滴通常就不明显。想再看一次，请换干净的水。';
+    } else {
+      name.textContent = flakes.length ? '胡椒停在上面' : '先撒一点胡椒';
+      sub.textContent = flakes.length
+        ? '水面拉力还比较均匀，轻轻的胡椒可以先停着。'
+        : '点「撒一点胡椒」，让它们停在水面上。';
+      mt.textContent = '比较强';
+      mp.textContent = flakes.length ? '停在上面' : '还没有';
+      lei.textContent = '水面上有一层薄薄的拉力，轻轻的胡椒可以先停在上面。';
+      shui.textContent = '那不是真的长了一张皮肤。想看变化，就在中间滴一小滴洗碗精。';
+      hint.textContent = flakes.length
+        ? '胡椒已经停在水面上，点「滴一小滴洗碗精」看看。'
+        : '先撒一点胡椒，再滴一小滴洗碗精。';
+    }
+  }
+
+  function easeOutCubic(t) {
+    const x = Math.max(0, Math.min(1, t));
+    return 1 - Math.pow(1 - x, 3);
+  }
+
+  function step(now) {
+    if (fleeing) {
+      let allDone = true;
+      flakes.forEach(f => {
+        const t = (now - dropT) / 1000 - f.delay;
+        if (t < 1) allDone = false;
+        const e = easeOutCubic(t);
+        f.r = f.startR + (f.targetR - f.startR) * e;
+        f.a += f.rotv * 0.004;
+        f.rot += f.rotv * 0.03;
+      });
+      if (allDone) fleeing = false;
+      syncUI();
+    } else {
+      flakes.forEach(f => {
+        f.wobble += 0.02;
+        if (!soaped) {
+          f.r += Math.sin(f.wobble) * 0.00025;
+          f.a += Math.cos(f.wobble * 0.7) * 0.0004;
+          if (f.r < 0.05) f.r = 0.05;
+          if (f.r > 0.84) f.r = 0.84;
+        }
+        f.rot += f.rotv * 0.008;
+      });
+    }
+  }
+
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  function draw(now) {
+    const g = dishGeom();
+    // table
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#efe3cc');
+    bg.addColorStop(1, '#d7b78a');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+    // wood grain hints
+    ctx.strokeStyle = 'rgba(160,110,60,.12)';
+    ctx.lineWidth = 6;
+    for (let y = 30; y < H; y += 28) {
+      ctx.beginPath();
+      ctx.moveTo(0, y + Math.sin(y * 0.2) * 3);
+      ctx.lineTo(W, y + Math.cos(y * 0.15) * 3);
+      ctx.stroke();
+    }
+    // placemat
+    const mx = W * 0.08, my = H * 0.16, mw = W * 0.84, mh = H * 0.74;
+    ctx.save();
+    ctx.shadowColor = 'rgba(60,40,20,.18)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 8;
+    ctx.fillStyle = '#b7d4c4';
+    roundRect(ctx, mx, my, mw, mh, 22);
+    ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,255,255,.35)';
+    ctx.lineWidth = 2;
+    roundRect(ctx, mx + 10, my + 10, mw - 20, mh - 20, 16);
+    ctx.stroke();
+
+    // dish shadow
+    ctx.save();
+    ctx.fillStyle = 'rgba(80,50,20,.18)';
+    ctx.beginPath();
+    ctx.ellipse(g.cx + 6, g.cy + g.ry * 0.22, g.rx * 1.02, g.ry * 0.55, 0, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+
+    // bowl body
+    ctx.fillStyle = '#f4f1ea';
+    ctx.beginPath();
+    ctx.ellipse(g.cx, g.cy + g.ry * 0.08, g.rx * 1.04, g.ry * 1.08, 0, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.ellipse(g.cx, g.cy, g.rx, g.ry, 0, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = '#e6e0d6';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // inner wall
+    ctx.fillStyle = '#efeae2';
+    ctx.beginPath();
+    ctx.ellipse(g.cx, g.cy + 2, g.waterRx + 10, g.waterRy + 8, 0, 0, TAU);
+    ctx.fill();
+
+    // water
+    const water = ctx.createRadialGradient(g.cx - g.waterRx * 0.2, g.cy - g.waterRy * 0.3, 10, g.cx, g.cy, g.waterRx);
+    water.addColorStop(0, '#eef9ff');
+    water.addColorStop(0.55, '#d4eef8');
+    water.addColorStop(1, '#c3e3f2');
+    ctx.fillStyle = water;
+    ctx.beginPath();
+    ctx.ellipse(g.cx, g.cy, g.waterRx, g.waterRy, 0, 0, TAU);
+    ctx.fill();
+    // highlight
+    ctx.fillStyle = 'rgba(255,255,255,.45)';
+    ctx.beginPath();
+    ctx.ellipse(g.cx - g.waterRx * 0.28, g.cy - g.waterRy * 0.38, g.waterRx * 0.32, g.waterRy * 0.18, -0.4, 0, TAU);
+    ctx.fill();
+
+    // soap drop + ripple
+    if (soaped || (rippleT && now - rippleT < 900)) {
+      const age = rippleT ? (now - rippleT) / 1000 : 1;
+      if (age < 1.1) {
+        ctx.strokeStyle = 'rgba(180,220,230,' + (0.45 * (1 - age / 1.1)) + ')';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(g.cx, g.cy, g.waterRx * Math.min(1, age * 0.9), g.waterRy * Math.min(1, age * 0.9), 0, 0, TAU);
+        ctx.stroke();
+      }
+      if (soaped) {
+        const pr = 9 + Math.sin(now / 400) * 1.2;
+        const grd = ctx.createRadialGradient(g.cx - 2, g.cy - 2, 1, g.cx, g.cy, pr);
+        grd.addColorStop(0, 'rgba(255,255,255,.95)');
+        grd.addColorStop(0.5, 'rgba(190,230,255,.7)');
+        grd.addColorStop(1, 'rgba(160,200,220,.15)');
+        ctx.fillStyle = grd;
+        ctx.beginPath();
+        ctx.ellipse(g.cx, g.cy, pr, pr * 0.72, 0, 0, TAU);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,.7)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+
+    // pepper
+    flakes.forEach(f => {
+      const x = g.cx + Math.cos(f.a) * f.r * g.waterRx;
+      const y = g.cy + Math.sin(f.a) * f.r * g.waterRy;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(f.rot);
+      ctx.fillStyle = f.color;
+      ctx.beginPath();
+      f.pts.forEach((p, i) => {
+        const px = p[0] * f.size, py = p[1] * f.size * 0.8;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // toothpick
+    if (pickT && now - pickT < 900) {
+      const k = (now - pickT) / 900;
+      const down = k < 0.45 ? k / 0.45 : (k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4);
+      const y1 = g.cy - g.ry * 1.6 + down * (g.ry * 1.15);
+      ctx.strokeStyle = '#c9a36a';
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(g.cx + 36, y1 - 70);
+      ctx.lineTo(g.cx + 4, y1);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(200,230,240,.85)';
+      ctx.beginPath();
+      ctx.ellipse(g.cx + 3, y1 + 3, 5, 4, 0, 0, TAU);
+      ctx.fill();
+    }
+
+    // rim highlight
+    ctx.strokeStyle = 'rgba(255,255,255,.8)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.ellipse(g.cx, g.cy, g.rx, g.ry, 0, -0.2, 1.1);
+    ctx.stroke();
+  }
+
+  function loop(now) {
+    step(now);
+    draw(now);
+    requestAnimationFrame(loop);
+  }
+
+  function onCanvasDown(ev) {
+    const hit = hitWater(eventPos(ev));
+    if (!hit) return;
+    ev.preventDefault();
+    sprinkle(12, hit);
+  }
+
+  document.getElementById('btnSprinkle').addEventListener('click', () => sprinkle(24));
+  document.getElementById('btnSoap').addEventListener('click', dropSoap);
+  document.getElementById('btnReset').addEventListener('click', () => resetDish(true));
+  canvas.addEventListener('pointerdown', onCanvasDown);
+
+  function answer(isTension) {
+    if (quizLocked) return;
+    quizLocked = true;
+    const res = document.getElementById('quizResult');
+    const aFear = document.getElementById('ansFear');
+    const aTen = document.getElementById('ansTension');
+    if (isTension) {
+      aTen.classList.add('good');
+      res.textContent = '答对了！肥皂让中间变弱，胡椒就被拉到旁边。不是被吓到。';
+    } else {
+      aFear.classList.add('bad');
+      aTen.classList.add('good');
+      res.textContent = '再想一想～胡椒没有脚，也不会害怕。是水面的拉力改变了。';
+    }
+  }
+  document.getElementById('ansFear').addEventListener('click', () => answer(false));
+  document.getElementById('ansTension').addEventListener('click', () => answer(true));
+
+  window.addEventListener('resize', layout);
+  layout();
+  resetDish(true);
+  requestAnimationFrame(loop);
+
+  // for recording
+  window.__pepperToy = { sprinkle, dropSoap, resetDish, answer };
+})();
+  </script>
+</body>
+</html>
